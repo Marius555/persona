@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(head *)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\wanma\\\\OneDrive - Dalo6116\\\\Desktop\\\\websites\\\\persona_2026\" -Directory)",
+      "Bash(Select-Object Name)",
+      "Bash(dir C:\\\\Users\\\\wanma\\\\OneDrive - Dalo6116\\\\Desktop\\\\websites\\\\persona_2026 *)",
+      "Bash(npm run *)",
+      "Bash(node -e \"const icons = require\\('@hugeicons/react'\\); const keys = Object.keys\\(icons\\); console.log\\(keys.filter\\(k => k.toLowerCase\\(\\).includes\\('send'\\)\\).join\\('\\\\n'\\)\\); console.log\\('---'\\); console.log\\(keys.filter\\(k => k.toLowerCase\\(\\).includes\\('search'\\)\\).join\\('\\\\n'\\)\\);\")",
+      "Bash(node -e \"const icons = require\\('@hugeicons/core-free-icons'\\); const keys = Object.keys\\(icons\\); console.log\\('send:', keys.filter\\(k => k.toLowerCase\\(\\).includes\\('send'\\)\\).slice\\(0,5\\).join\\('\\\\n'\\)\\); console.log\\('search:', keys.filter\\(k => k.toLowerCase\\(\\).includes\\('search'\\)\\).slice\\(0,5\\).join\\('\\\\n'\\)\\);\")",
+      "Bash(node -e \"const icons = require\\('@hugeicons/react'\\); console.log\\(Object.keys\\(icons\\).slice\\(0, 20\\).join\\('\\\\n'\\)\\);\")"
+    ]
+  }
+}
