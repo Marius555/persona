@@ -43,8 +43,9 @@ export function SignupForm({
       body: JSON.stringify({ email: data.email, password: data.password, userType }),
     })
 
+    const json = await res.json()
+
     if (!res.ok) {
-      const json = await res.json()
       toastManager.add({
         type: "error",
         title: "Sign up failed",
@@ -58,7 +59,7 @@ export function SignupForm({
     } else if (userType === "company") {
       router.push("/onboarding/company")
     } else {
-      router.push("/")
+      router.push(`/auth/${json.userId}/dashboard`)
     }
   })
 
@@ -84,7 +85,7 @@ export function SignupForm({
             type="email"
             placeholder="m@example.com"
             aria-invalid={!!errors.email}
-            className="bg-background"
+            className="bg-background [&_input]:cursor-pointer"
             nativeInput
             {...register("email")}
           />
@@ -97,11 +98,10 @@ export function SignupForm({
             id="password"
             type="password"
             aria-invalid={!!errors.password}
-            className="bg-background"
+            className="bg-background [&_input]:cursor-pointer"
             nativeInput
             {...register("password")}
           />
-          <FieldDescription>Must be at least 8 characters long.</FieldDescription>
           {errors.password && <FieldError errors={[errors.password]} />}
         </Field>
 
@@ -111,11 +111,10 @@ export function SignupForm({
             id="confirm-password"
             type="password"
             aria-invalid={!!errors.confirmPassword}
-            className="bg-background"
+            className="bg-background [&_input]:cursor-pointer"
             nativeInput
             {...register("confirmPassword")}
           />
-          <FieldDescription>Please confirm your password.</FieldDescription>
           {errors.confirmPassword && <FieldError errors={[errors.confirmPassword]} />}
         </Field>
 

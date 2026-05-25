@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, userId })
   } catch (error) {
     if (error instanceof AppwriteException) {
       return NextResponse.json({ error: error.message }, { status: error.code ?? 400 })

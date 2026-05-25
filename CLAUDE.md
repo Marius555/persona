@@ -69,3 +69,4 @@ npx shadcn@latest add <component>
 - Use REST system for this project, dont create server actions unless necessary
 - Always use '/coss' skill to create ui with pre installed shardcn components
 - Always use hugeicons free icons library for icons, replace if some componets use lucid icons with hugeicons
+- Dont use "middleware.ts" it doenst exists in next.js v16

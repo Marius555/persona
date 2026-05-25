@@ -22,14 +22,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Authentication failed. Please try again." }, { status: 500 })
     }
 
-    const response = NextResponse.json({ success: true })
-    response.cookies.set("appwrite-session", session.secret, {
+    const response = NextResponse.json({ success: true, userId: session.userId })
+    const cookieOpts = {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "lax" as const,
       path: "/",
       maxAge: 2592000,
       secure: process.env.NODE_ENV === "production",
-    })
+    }
+    response.cookies.set("appwrite-session", session.secret, cookieOpts)
+    response.cookies.set("user-id", session.userId, cookieOpts)
 
     return response
   } catch (error) {

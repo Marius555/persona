@@ -35,8 +35,9 @@ export function LoginForm({
       body: JSON.stringify(data),
     })
 
+    const json = await res.json()
+
     if (!res.ok) {
-      const json = await res.json()
       toastManager.add({
         type: "error",
         title: "Login failed",
@@ -45,7 +46,7 @@ export function LoginForm({
       return
     }
 
-    router.push("/")
+    router.push(`/auth/${json.userId}/dashboard`)
   })
 
   return (
@@ -64,7 +65,7 @@ export function LoginForm({
             type="email"
             placeholder="m@example.com"
             aria-invalid={!!errors.email}
-            className="bg-background"
+            className="bg-background [&_input]:cursor-pointer"
             nativeInput
             {...register("email")}
           />
@@ -84,7 +85,7 @@ export function LoginForm({
             id="password"
             type="password"
             aria-invalid={!!errors.password}
-            className="bg-background"
+            className="bg-background [&_input]:cursor-pointer"
             nativeInput
             {...register("password")}
           />

@@ -31,7 +31,15 @@ const COLLECTIONS = {
   userProfiles: "user_profiles",
   influencerProfiles: "influencer_profiles",
   companyProfiles: "company_profiles",
+  contentCollections: "content_collections",
+  contentItems: "content_items",
+  games: "games",
+  memberships: "memberships",
 }
+
+const CONTENT_TYPES = ["photo", "video", "discount", "membership", "event"]
+const CONTENT_TIERS = ["free", "gamified", "exclusive"]
+const GAME_TYPES = ["loot-box", "spin-wheel"]
 
 const DEFAULT_PERMS = [
   Permission.read(Role.any()),
@@ -102,7 +110,7 @@ async function main() {
       DB_ID,
       COLLECTIONS.userProfiles,
       "onboardingCompleted",
-      false, // not required so a default value can be set
+      false,
       false,
     ),
   )
@@ -168,7 +176,7 @@ async function main() {
       20,
       false,
       null,
-      true, // array
+      true,
     ),
   )
   await wait(600)
@@ -297,7 +305,7 @@ async function main() {
       50,
       false,
       null,
-      true, // array
+      true,
     ),
   )
   await wait(600)
@@ -326,6 +334,242 @@ async function main() {
     databases.createIndex(
       DB_ID,
       COLLECTIONS.companyProfiles,
+      "idx_userId",
+      "key",
+      ["userId"],
+    ),
+  )
+
+  // ─── content_collections ─────────────────────────────────────────────────
+
+  await tryCreate(`collection "${COLLECTIONS.contentCollections}"`, () =>
+    databases.createCollection(
+      DB_ID,
+      COLLECTIONS.contentCollections,
+      "Content Collections",
+      DEFAULT_PERMS,
+    ),
+  )
+
+  console.log("  Adding attributes for content_collections…")
+  await tryCreate("userId (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentCollections, "userId", 64, true),
+  )
+  await wait(600)
+  await tryCreate("title (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentCollections, "title", 100, true),
+  )
+  await wait(600)
+  await tryCreate("tier (enum)", () =>
+    databases.createEnumAttribute(DB_ID, COLLECTIONS.contentCollections, "tier", CONTENT_TIERS, true),
+  )
+  await wait(600)
+  await tryCreate("userId index", () =>
+    databases.createIndex(
+      DB_ID,
+      COLLECTIONS.contentCollections,
+      "idx_userId",
+      "key",
+      ["userId"],
+    ),
+  )
+
+  // ─── content_items ───────────────────────────────────────────────────────
+
+  await tryCreate(`collection "${COLLECTIONS.contentItems}"`, () =>
+    databases.createCollection(
+      DB_ID,
+      COLLECTIONS.contentItems,
+      "Content Items",
+      DEFAULT_PERMS,
+    ),
+  )
+
+  console.log("  Adding attributes for content_items…")
+  await tryCreate("userId (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "userId", 64, true),
+  )
+  await wait(600)
+  await tryCreate("collectionId (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "collectionId", 64, false, ""),
+  )
+  await wait(600)
+  await tryCreate("type (enum)", () =>
+    databases.createEnumAttribute(DB_ID, COLLECTIONS.contentItems, "type", CONTENT_TYPES, true),
+  )
+  await wait(600)
+  await tryCreate("title (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "title", 80, true),
+  )
+  await wait(600)
+  await tryCreate("description (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "description", 500, false, ""),
+  )
+  await wait(600)
+  await tryCreate("fileId (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "fileId", 64, false, ""),
+  )
+  await wait(600)
+  await tryCreate("previewUrl (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "previewUrl", 1024, false, ""),
+  )
+  await wait(600)
+  await tryCreate("discountCode (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "discountCode", 40, false, ""),
+  )
+  await wait(600)
+  await tryCreate("discountPercent (integer)", () =>
+    databases.createIntegerAttribute(DB_ID, COLLECTIONS.contentItems, "discountPercent", false, 1, 100, null),
+  )
+  await wait(600)
+  await tryCreate("membershipTier (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "membershipTier", 60, false, ""),
+  )
+  await wait(600)
+  await tryCreate("membershipDurationDays (integer)", () =>
+    databases.createIntegerAttribute(DB_ID, COLLECTIONS.contentItems, "membershipDurationDays", false, 1, 3650, null),
+  )
+  await wait(600)
+  await tryCreate("eventDate (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "eventDate", 32, false, ""),
+  )
+  await wait(600)
+  await tryCreate("eventLocation (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.contentItems, "eventLocation", 120, false, ""),
+  )
+  await wait(600)
+  await tryCreate("isPaid (boolean)", () =>
+    databases.createBooleanAttribute(DB_ID, COLLECTIONS.contentItems, "isPaid", false, false),
+  )
+  await wait(600)
+  await tryCreate("price (float)", () =>
+    databases.createFloatAttribute(DB_ID, COLLECTIONS.contentItems, "price", false, 0, undefined, null),
+  )
+  await wait(600)
+  await tryCreate("tier (enum)", () =>
+    databases.createEnumAttribute(DB_ID, COLLECTIONS.contentItems, "tier", CONTENT_TIERS, false, "free"),
+  )
+  await wait(600)
+  await tryCreate("userId index", () =>
+    databases.createIndex(
+      DB_ID,
+      COLLECTIONS.contentItems,
+      "idx_userId",
+      "key",
+      ["userId"],
+    ),
+  )
+
+  // ─── games ───────────────────────────────────────────────────────────────
+
+  await tryCreate(`collection "${COLLECTIONS.games}"`, () =>
+    databases.createCollection(
+      DB_ID,
+      COLLECTIONS.games,
+      "Games",
+      DEFAULT_PERMS,
+    ),
+  )
+
+  console.log("  Adding attributes for games…")
+  await tryCreate("userId (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.games, "userId", 64, true),
+  )
+  await wait(600)
+  await tryCreate("collectionId (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.games, "collectionId", 64, false, ""),
+  )
+  await wait(600)
+  await tryCreate("type (enum)", () =>
+    databases.createEnumAttribute(DB_ID, COLLECTIONS.games, "type", GAME_TYPES, true),
+  )
+  await wait(600)
+  await tryCreate("name (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.games, "name", 80, true),
+  )
+  await wait(600)
+  await tryCreate("slotsJson (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.games, "slotsJson", 4096, true),
+  )
+  await wait(600)
+  await tryCreate("userId index", () =>
+    databases.createIndex(
+      DB_ID,
+      COLLECTIONS.games,
+      "idx_userId",
+      "key",
+      ["userId"],
+    ),
+  )
+
+  // ─── memberships ─────────────────────────────────────────────────────────
+
+  await tryCreate(`collection "${COLLECTIONS.memberships}"`, () =>
+    databases.createCollection(
+      DB_ID,
+      COLLECTIONS.memberships,
+      "Memberships",
+      DEFAULT_PERMS,
+    ),
+  )
+
+  console.log("  Adding attributes for memberships…")
+  await tryCreate("userId (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.memberships, "userId", 64, true),
+  )
+  await wait(600)
+  await tryCreate("name (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.memberships, "name", 80, true),
+  )
+  await wait(600)
+  await tryCreate("description (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.memberships, "description", 500, false, ""),
+  )
+  await wait(600)
+  await tryCreate("price (float)", () =>
+    databases.createFloatAttribute(DB_ID, COLLECTIONS.memberships, "price", false, 0, undefined, 0),
+  )
+  await wait(600)
+  await tryCreate("durationDays (integer)", () =>
+    databases.createIntegerAttribute(DB_ID, COLLECTIONS.memberships, "durationDays", false, 1, 36500, null),
+  )
+  await wait(600)
+  await tryCreate("contentAccess (string[])", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.memberships, "contentAccess", 20, false, null, true),
+  )
+  await wait(600)
+  await tryCreate("maxMembers (integer)", () =>
+    databases.createIntegerAttribute(DB_ID, COLLECTIONS.memberships, "maxMembers", false, 1, 1000000, null),
+  )
+  await wait(600)
+  await tryCreate("isActive (boolean)", () =>
+    databases.createBooleanAttribute(DB_ID, COLLECTIONS.memberships, "isActive", false, true),
+  )
+  await wait(600)
+  await tryCreate("color (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.memberships, "color", 20, false, "purple"),
+  )
+  await wait(600)
+  await tryCreate("perksJson (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.memberships, "perksJson", 2000, false, "[]"),
+  )
+  await wait(600)
+  await tryCreate("sortOrder (integer)", () =>
+    databases.createIntegerAttribute(DB_ID, COLLECTIONS.memberships, "sortOrder", false, 0, 9999, 0),
+  )
+  await wait(600)
+  await tryCreate("currency (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.memberships, "currency", 3, false, "USD"),
+  )
+  await wait(600)
+  await tryCreate("paymentType (enum)", () =>
+    databases.createEnumAttribute(DB_ID, COLLECTIONS.memberships, "paymentType", ["subscription", "one_time"], false, "subscription"),
+  )
+  await wait(600)
+  await tryCreate("userId index", () =>
+    databases.createIndex(
+      DB_ID,
+      COLLECTIONS.memberships,
       "idx_userId",
       "key",
       ["userId"],

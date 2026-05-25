@@ -214,7 +214,7 @@ export function SheetPanel({
   };
 
   return (
-    <ScrollArea scrollFade={scrollFade}>
+    <ScrollArea scrollFade={scrollFade} className="flex-1">
       {useRender({
         defaultTagName: "div",
         props: mergeProps<"div">(defaultProps, props),

@@ -45,14 +45,16 @@ export async function POST(request: NextRequest) {
       onboardingCompleted: false,
     })
 
-    const response = NextResponse.json({ success: true, userType: resolvedType })
-    response.cookies.set("appwrite-session", session.secret, {
+    const response = NextResponse.json({ success: true, userType: resolvedType, userId: user.$id })
+    const cookieOpts = {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "lax" as const,
       path: "/",
       maxAge: 2592000,
       secure: process.env.NODE_ENV === "production",
-    })
+    }
+    response.cookies.set("appwrite-session", session.secret, cookieOpts)
+    response.cookies.set("user-id", user.$id, cookieOpts)
 
     return response
   } catch (error) {

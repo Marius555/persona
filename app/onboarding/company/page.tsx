@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -93,7 +93,7 @@ type FormData = {
 
 function StepBubbles({ step }: { step: number }) {
   return (
-    <div className="flex justify-center gap-1.5 pb-6 pt-8">
+    <div className="flex justify-center gap-1.5 pb-4 pt-6">
       {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
         <div
           key={i}
@@ -193,7 +193,7 @@ function StepIdentity({
             onChange={(e) => onChange("companyName", e.target.value)}
             placeholder="Acme Corp"
             nativeInput
-            className="rounded-xl [&_input]:h-12 [&_input]:text-base [&_input]:px-4"
+            className="rounded-xl"
           />
         </Field>
         <Field>
@@ -207,7 +207,7 @@ function StepIdentity({
             placeholder="https://example.com"
             type="url"
             nativeInput
-            className="rounded-xl [&_input]:h-12 [&_input]:text-base [&_input]:px-4"
+            className="rounded-xl"
           />
         </Field>
       </div>
@@ -230,7 +230,7 @@ function StepAbout({
           value={form.industry}
           onValueChange={(v) => v !== null && onChange("industry", v)}
         >
-          <SelectTrigger size="lg" className="rounded-xl min-h-12 text-base">
+          <SelectTrigger size="lg" className="rounded-xl min-h-12 text-base !bg-transparent dark:!bg-transparent cursor-pointer">
             <SelectValue placeholder="Select your industry" />
           </SelectTrigger>
           <SelectPopup>
@@ -395,16 +395,47 @@ export default function CompanyOnboarding() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       })
+      const json = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const json = await res.json().catch(() => ({}))
         toastManager.add({ type: "error", title: "Something went wrong", description: (json as { error?: string }).error ?? "Please try again." })
         return
       }
-      router.push("/")
+      router.push(`/auth/${(json as { userId?: string }).userId}/dashboard`)
     } finally {
       setSubmitting(false)
     }
   }
+
+  const stepContentRef = useRef<HTMLDivElement>(null)
+  const prevHeightRef = useRef<number | null>(null)
+
+  useLayoutEffect(() => {
+    const el = stepContentRef.current
+    if (!el) return
+
+    const newHeight = el.scrollHeight
+    const oldHeight = prevHeightRef.current
+    prevHeightRef.current = newHeight
+
+    if (oldHeight === null || Math.abs(oldHeight - newHeight) < 2) return
+    if (typeof window !== "undefined" && window.innerWidth < 640) return
+
+    el.style.transition = "none"
+    el.style.height = `${oldHeight}px`
+    el.style.overflow = "hidden"
+    void el.offsetHeight
+
+    el.style.transition = "height 320ms cubic-bezier(0.4,0,0.2,1)"
+    el.style.height = `${newHeight}px`
+
+    const done = () => {
+      el.style.height = ""
+      el.style.overflow = ""
+      el.style.transition = ""
+    }
+    el.addEventListener("transitionend", done, { once: true })
+    return () => el.removeEventListener("transitionend", done)
+  }, [step])
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -412,42 +443,44 @@ export default function CompanyOnboarding() {
         <div
           className={cn(
             "flex flex-1 flex-col bg-card",
-            "sm:flex-none sm:w-full sm:max-w-[460px] sm:h-[640px] sm:rounded-2xl sm:border sm:shadow-lg",
+            "sm:flex-none sm:w-full sm:max-w-[460px] sm:rounded-2xl sm:border sm:shadow-lg",
           )}
         >
           <StepBubbles step={step} />
 
-          <div className="flex flex-1 flex-col px-6 pb-8 min-h-0">
+          <div className="flex flex-1 flex-col px-6 pt-2 pb-8 min-h-0 gap-5">
             {/* Step header */}
-            <div className="mb-6 text-center">
+            <div className="text-center">
               <h2 className="text-xl font-semibold tracking-tight">{STEP_META[step].title}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{STEP_META[step].subtitle}</p>
             </div>
 
             {/* Step content */}
-            <div className="flex-1 overflow-y-auto">
-              {step === 0 && (
-                <StepIdentity
-                  form={form}
-                  onChange={setField}
-                  logoPreview={logoPreview}
-                  onLogoUpload={handleLogoUpload}
-                />
-              )}
-              {step === 1 && <StepAbout form={form} onChange={setField} />}
-              {step === 2 && (
-                <StepNiches selected={form.targetNiches} onToggle={toggleNiche} />
-              )}
-              {step === 3 && (
-                <StepBudget
-                  selected={form.budgetRange}
-                  onSelect={(v) => setField("budgetRange", v)}
-                />
-              )}
+            <div ref={stepContentRef} className="overflow-y-auto py-1">
+              <div key={step} className="animate-in fade-in-0 duration-200">
+                {step === 0 && (
+                  <StepIdentity
+                    form={form}
+                    onChange={setField}
+                    logoPreview={logoPreview}
+                    onLogoUpload={handleLogoUpload}
+                  />
+                )}
+                {step === 1 && <StepAbout form={form} onChange={setField} />}
+                {step === 2 && (
+                  <StepNiches selected={form.targetNiches} onToggle={toggleNiche} />
+                )}
+                {step === 3 && (
+                  <StepBudget
+                    selected={form.budgetRange}
+                    onSelect={(v) => setField("budgetRange", v)}
+                  />
+                )}
+              </div>
             </div>
 
             {/* Navigation */}
-            <div className="mt-6 flex gap-3">
+            <div className="mt-auto flex gap-3 pt-4">
               {step > 0 && (
                 <Button
                   variant="outline"
@@ -461,7 +494,7 @@ export default function CompanyOnboarding() {
               <Button
                 onClick={handleNext}
                 disabled={submitting}
-                className="flex-1 border-0 bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:opacity-90"
+                className="flex-1"
               >
                 {submitting ? (
                   <><Spinner className="mr-2 size-4" />Saving…</>
