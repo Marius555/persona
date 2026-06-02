@@ -212,6 +212,17 @@ async function main() {
     ),
   )
   await wait(600)
+  await tryCreate("coverId (string)", () =>
+    databases.createStringAttribute(
+      DB_ID,
+      COLLECTIONS.influencerProfiles,
+      "coverId",
+      36,
+      false,
+      "",
+    ),
+  )
+  await wait(600)
   await tryCreate("country (string)", () =>
     databases.createStringAttribute(
       DB_ID,
@@ -221,6 +232,38 @@ async function main() {
       false,
       "",
     ),
+  )
+  await wait(600)
+  await tryCreate("username (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.influencerProfiles, "username", 50, false, ""),
+  )
+  await wait(600)
+  await tryCreate("tagline (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.influencerProfiles, "tagline", 120, false, ""),
+  )
+  await wait(600)
+  await tryCreate("website (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.influencerProfiles, "website", 300, false, ""),
+  )
+  await wait(600)
+  await tryCreate("contactEmail (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.influencerProfiles, "contactEmail", 320, false, ""),
+  )
+  await wait(600)
+  await tryCreate("location (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.influencerProfiles, "location", 120, false, ""),
+  )
+  await wait(600)
+  await tryCreate("socialLinksJson (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.influencerProfiles, "socialLinksJson", 2000, false, "[]"),
+  )
+  await wait(600)
+  await tryCreate("visibility (enum)", () =>
+    databases.createEnumAttribute(DB_ID, COLLECTIONS.influencerProfiles, "visibility", ["public", "private"], false, "public"),
+  )
+  await wait(600)
+  await tryCreate("notificationPrefsJson (string)", () =>
+    databases.createStringAttribute(DB_ID, COLLECTIONS.influencerProfiles, "notificationPrefsJson", 1000, false, "{}"),
   )
   await wait(600)
   await tryCreate("userId index", () =>

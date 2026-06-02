@@ -21,7 +21,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { useContentLibrary } from "../content-library/content-library-context"
 import { ContentCard } from "../content-library/content-card"
-import { WheelSvg } from "../play/wheel-svg"
+import { WheelFrame, WheelSegments } from "../play/wheel-svg"
 
 const GAME_ICONS = {
   "loot-box": GiftIcon,
@@ -56,10 +56,29 @@ export function StepReview() {
       {/* Header */}
       <div className="flex flex-col items-center gap-2 py-2">
         {type === "spin-wheel" ? (
-          <WheelSvg
-            segments={segments.map((s) => ({ oddsPercent: s.oddsPercent ?? 0 }))}
-            size={180}
-          />
+          <div className="relative" style={{ width: 180, height: 180 }}>
+            <div className="absolute inset-0">
+              <WheelFrame size={180} />
+            </div>
+            <div className="absolute inset-0">
+              <WheelSegments
+                segments={segments.map((s) => ({ oddsPercent: s.oddsPercent ?? 0 }))}
+                size={180}
+              />
+            </div>
+            <div
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[10px] font-bold uppercase tracking-wide text-white"
+              style={{
+                width: 54,
+                height: 54,
+                background: "radial-gradient(circle at 35% 30%, #7c4dff, #3d1a8a)",
+                boxShadow: "0 0 0 3px #c8893f, 0 0 0 4px #7d5024",
+              }}
+            >
+              Spin
+            </div>
+          </div>
         ) : (
           <div className="grid size-14 place-items-center rounded-xl bg-muted text-muted-foreground">
             <HugeiconsIcon icon={GameIcon} strokeWidth={1.8} className="size-9" />

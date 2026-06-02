@@ -11,6 +11,8 @@ interface ContentCardProps {
   className?: string
   compact?: boolean
   variant?: "list" | "grid"
+  /** Object-fit for the grid thumbnail. `cover` fills the square uniformly. */
+  fit?: "cover" | "contain"
   onClick?: () => void
 }
 
@@ -19,9 +21,11 @@ export function ContentCard({
   className,
   compact = false,
   variant = "list",
+  fit = "contain",
   onClick,
 }: ContentCardProps) {
   if (variant === "grid") {
+    const fitClass = fit === "cover" ? "object-cover" : "object-contain"
     return (
       <button
         type="button"
@@ -36,7 +40,7 @@ export function ContentCard({
             item.type === "video" ? (
               <video
                 src={item.previewUrl}
-                className="h-full w-full object-contain"
+                className={cn("h-full w-full", fitClass)}
                 muted
                 playsInline
               />
@@ -44,7 +48,7 @@ export function ContentCard({
               <img
                 src={item.previewUrl}
                 alt=""
-                className="h-full w-full object-contain"
+                className={cn("h-full w-full", fitClass)}
               />
             )
           ) : (

@@ -27,6 +27,7 @@ export interface ResponsiveSheetProps {
   onOpenChange: (open: boolean) => void
   title: React.ReactNode
   description?: React.ReactNode
+  headerCenter?: React.ReactNode
   footer?: React.ReactNode
   children: React.ReactNode
   className?: string
@@ -37,6 +38,7 @@ export function ResponsiveSheet({
   onOpenChange,
   title,
   description,
+  headerCenter,
   footer,
   children,
   className,
@@ -53,11 +55,20 @@ export function ResponsiveSheet({
           className={cn("max-h-[92dvh]", className)}
         >
           <DrawerHeader>
-            <DrawerTitle>{title}</DrawerTitle>
+            <div className="flex min-w-0 items-center gap-3">
+              <DrawerTitle className="min-w-0 flex-1">{title}</DrawerTitle>
+              {headerCenter && <div className="shrink-0">{headerCenter}</div>}
+            </div>
             {description ? <DrawerDescription>{description}</DrawerDescription> : null}
           </DrawerHeader>
           <DrawerPanel>{children}</DrawerPanel>
-          {footer ? <DrawerFooter variant="default">{footer}</DrawerFooter> : null}
+          {footer ? (
+            <DrawerFooter variant="default">
+              <div className="flex w-full gap-3 [&_button]:h-12 [&_button]:flex-1 [&_button]:text-base">
+                {footer}
+              </div>
+            </DrawerFooter>
+          ) : null}
         </DrawerPopup>
       </Drawer>
     )
@@ -71,7 +82,10 @@ export function ResponsiveSheet({
         className={cn("sm:max-w-md", className)}
       >
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <div className="flex min-w-0 items-center gap-3 pr-9">
+            <DialogTitle className="min-w-0 flex-1">{title}</DialogTitle>
+            {headerCenter && <div className="shrink-0">{headerCenter}</div>}
+          </div>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
         <DialogPanel>{children}</DialogPanel>

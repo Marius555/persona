@@ -19,8 +19,8 @@ import {
   CommandIcon,
   CropIcon,
   Crown02Icon,
-  FolderLibraryIcon,
   GameController01Icon,
+  UserCircleIcon,
   MapsIcon,
   PieChartIcon,
   SentIcon,
@@ -69,9 +69,9 @@ export function AppSidebar({
       icon: <HugeiconsIcon icon={GameController01Icon} strokeWidth={2} />,
     },
     {
-      title: "Content",
-      url: `/auth/${userId}/content`,
-      icon: <HugeiconsIcon icon={FolderLibraryIcon} strokeWidth={2} />,
+      title: "Profile",
+      url: `/auth/${userId}/profile`,
+      icon: <HugeiconsIcon icon={UserCircleIcon} strokeWidth={2} />,
     },
     {
       title: "Memberships",
@@ -80,12 +80,8 @@ export function AppSidebar({
     },
     {
       title: "Settings",
-      url: "#",
+      url: `/auth/${userId}/settings`,
       icon: <HugeiconsIcon icon={Settings05Icon} strokeWidth={2} />,
-      items: [
-        { title: "General", url: "#" },
-        { title: "Billing", url: "#" },
-      ],
     },
   ]
   return (

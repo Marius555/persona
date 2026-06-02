@@ -35,6 +35,11 @@ import { ContentCreatorSheet } from "@/components/dashboard/game-creator/content
 import { useContentLibrary } from "@/components/dashboard/game-creator/content-library/content-library-context"
 import { CreateCollectionDialog } from "./create-collection-dialog"
 
+/** Shared thumbnail grid used by the wall and the gamified/exclusive tabs so
+ * every tier renders identical column counts, gaps and cell sizes. */
+export const CONTENT_GRID_CLASS =
+  "grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+
 interface TierConfig {
   icon: React.ReactElement
   title: string
@@ -137,12 +142,13 @@ export function ContentTab({
           </EmptyContent>
         </Empty>
       ) : (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        <div className={CONTENT_GRID_CLASS}>
           {collectionItems.map((item, i) => (
             <ContentCard
               key={item.id}
               item={item}
               variant="grid"
+              fit="cover"
               onClick={() => openLightbox(item, collectionItems, i)}
             />
           ))}

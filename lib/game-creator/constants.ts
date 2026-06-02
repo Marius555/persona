@@ -51,3 +51,7 @@ export const SEGMENT_COLORS = [
   "#14b8a6",
   "#8b5cf6",
 ] as const
+
+// Two-tone palette for the bronze spin wheel — segments alternate between
+// a vibrant purple and a light lavender to match the wheel artwork.
+export const WHEEL_SEGMENT_COLORS = ["#5b2bd6", "#efdcec"] as const

@@ -1,6 +1,6 @@
 "use client"
 
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
 import {
   Avatar,
   AvatarFallback,
@@ -43,6 +43,20 @@ export function SiteHeader({
 }) {
   const { toggleSidebar } = useSidebar()
   const router = useRouter()
+  const pathname = usePathname()
+
+  const segments = pathname.split("/")
+  const userId = segments[2] ?? ""
+  const section = segments[3] ?? ""
+  const sectionLabels: Record<string, string> = {
+    dashboard: "Games",
+    profile: "Profile",
+    content: "Content",
+    memberships: "Memberships",
+    settings: "Settings",
+  }
+  const sectionLabel = sectionLabels[section] ?? (section ? section.charAt(0).toUpperCase() + section.slice(1) : "")
+  const homeHref = `/auth/${userId}/dashboard`
 
   const initials = user.name
     ? user.name.trim().split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()
@@ -71,12 +85,16 @@ export function SiteHeader({
         <Breadcrumb className="hidden sm:block">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#">Build Your Application</BreadcrumbLink>
+              <BreadcrumbLink href={homeHref}>Persona</BreadcrumbLink>
             </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Data Fetching</BreadcrumbPage>
-            </BreadcrumbItem>
+            {sectionLabel && (
+              <>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{sectionLabel}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </>
+            )}
           </BreadcrumbList>
         </Breadcrumb>
 
